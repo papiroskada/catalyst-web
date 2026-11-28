@@ -57,7 +57,8 @@ const { items } = Astro.props;
   /* palettes: the .t-* theme blocks in global.css */
 
   /* Desktop: one wide open card, the others collapse to the width of their text */
-  @media (min-width: 1100px) {
+  /* from the desktop step of the scale: below 1280 the closed cards are too narrow for their text */
+  @media (min-width: 1280px) {
     .srow { flex-direction: row; height: clamp(440px, 52vh, 500px) }
     .scard {
       /* width of a closed card = width of the text column, so text never reflows while cards resize */
@@ -85,7 +86,7 @@ const { items } = Astro.props;
   document.querySelectorAll<HTMLElement>('.srow').forEach((row) => {
     const cards = Array.from(row.querySelectorAll<HTMLElement>('.scard'));
     row.style.setProperty('--n', String(cards.length));
-    const desktop = matchMedia('(min-width: 1100px)');
+    const desktop = matchMedia('(min-width: 1280px)');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const frames = new WeakMap<Element, number>();
 

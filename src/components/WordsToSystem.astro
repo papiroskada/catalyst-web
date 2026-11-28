@@ -8,7 +8,7 @@
 //   while the statement lights up word by word; then the paragraph fades in all at once and the
 //   page carries on. Agreed with the owner as an exception to the "nothing pinned next to the
 //   Your words stack" rule; the pause is kept short (1.5 screens) for that reason.
-// - Phones and tablets: no pinning, the words light up during normal scrolling.
+// - Phones and tablets, including tall portrait tablets: no pinning, the words light up during normal scrolling.
 // It plays once: after the first full pass the pin is removed (the scroll position is corrected so
 // nothing jumps) and the text stays fully shown, also on later visits in the same browser tab.
 // Without JavaScript or with reduced motion everything is simply shown.
@@ -33,7 +33,7 @@
   .about.pinned .pin { position: sticky; top: 0; height: 100svh; min-height: 0 }
 
   /* tablets and phones: no full-screen stretch, just normal section spacing */
-  @media (max-width: 900px) { .about .pin { display: block; min-height: 0 } .about .wrap { padding-block: 120px } .about-text { margin-top: 28px } }
+  @media (max-width: 1023px), (max-width: 1279px) and (orientation: portrait) { .about .pin { display: block; min-height: 0 } .about .wrap { padding-block: 120px } .about-text { margin-top: 28px } }
   @media (max-width: 640px) { .about .wrap { padding-block: 80px } .about-big { font-size: 26px } .about-text { margin-top: 20px; font-size: 18px; text-indent: 2em } }
 </style>
 
@@ -49,7 +49,7 @@
     big.innerHTML = text.split(/\s+/).map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
     const words = Array.from(big.querySelectorAll<HTMLElement>('.w'));
     about.classList.add('armed');
-    const desktop = matchMedia('(min-width: 901px)');
+    const desktop = matchMedia('(min-width: 1280px), (min-width: 1024px) and (orientation: landscape)');
     const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
     let ticking = false;

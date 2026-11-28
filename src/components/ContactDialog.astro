@@ -1,11 +1,12 @@
 ---
 // One contact dialog per page (rendered by the Base layout). Any link to "#contact" (the header's
 // "Contact us", the mobile menu, the Solutions dropdown footer) or any element with [data-contact]
-// (the final section's button) opens it instead of navigating.
+// (the final section's button, the Solutions dropdown footer) opens it instead of navigating.
 // Without JavaScript the links keep working: "#contact" scrolls to the final section and the
 // [data-contact] button is a mailto: link.
 // formOnPage: the page also has the form in its final section (home). Then "#contact" links only open
 // the dialog on phones, where that form is hidden; on larger screens they scroll to the form.
+// [data-contact] elements always open the dialog, also on the home page.
 import ContactForm from './ContactForm';
 import { SITE } from '../site';
 

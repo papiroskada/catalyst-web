@@ -101,10 +101,14 @@ import { website, faqPage } from '../lib/schema';
   .more { margin: 40px 0 0 }
   .wdots { display: none }
 
-  @media (max-width: 980px) {
+  @media (max-width: 1023px), (max-width: 1279px) and (orientation: portrait) {
     .wcard { grid-template-columns: minmax(0, 1fr); padding: 28px; top: calc(var(--hh) + 28px + var(--wh) + 36px + var(--i) * 10px) }
     .wc-chips { flex-direction: row; flex-wrap: wrap }
     .wc-panel { min-height: 300px }
+  }
+  /* tall portrait tablets: the hero would stop at half the screen; let it fill most of it, copy centred */
+  @media (min-width: 641px) and (max-width: 1279px) and (orientation: portrait) {
+    .hero { display: flex; flex-direction: column; justify-content: center; min-height: min(74svh, 1000px) }
   }
   /* phones: hero runs edge to edge (no side gaps); much tighter gaps between sections */
   @media (max-width: 640px) {
@@ -129,7 +133,7 @@ import { website, faqPage } from '../lib/schema';
     .wdots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--navy) 22%, transparent); cursor: pointer; transition: background-color .3s }
     .wdots button[aria-current] { width: 24px; background: var(--navy) }
   }
-  @media (max-width: 560px) { .words-head { position: static } .wcard { position: relative; top: 0 } .wc-panel { min-height: 240px } }
+  @media (max-width: 640px) { .words-head { position: static } .wcard { position: relative; top: 0 } .wc-panel { min-height: 240px } }
 </style>
 
 <script>
