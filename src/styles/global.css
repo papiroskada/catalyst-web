@@ -281,7 +281,24 @@ html.dlg-open { overflow: hidden }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden }
 .err { font-size: 13px; color: var(--err); margin: 0 }
 .consent { font-size: 13px; line-height: 1.5; color: var(--ink-2); margin: 0 }
-.sent { font-size: 16px; line-height: 1.5; color: var(--navy); margin: 0 }
+/* sent state: the form's fields fade up and away, the note settles into the same panel (same height) */
+.cform-stack { display: grid }
+.cform-stack > * { grid-area: 1 / 1 }
+.cform > * { transition: opacity .22s ease, transform .22s ease }
+.cform.is-done > * { opacity: 0; transform: translateY(-10px); visibility: hidden; transition: opacity .22s ease, transform .22s ease, visibility 0s .22s }
+.cform-done { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 28px; text-align: center; outline: none }
+.cform-done > * { animation: done-rise .5s cubic-bezier(.2, .8, .2, 1) both }
+.cform-done .done-h { animation-delay: .32s }
+.cform-done .done-p { animation-delay: .4s }
+.done-mark { position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--navy); color: var(--surface); animation: done-pop .45s cubic-bezier(.2, .8, .2, 1) .18s both }
+.done-mark::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: done-ring .9s ease-out .45s }
+.done-mark svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: done-rise .35s ease-out .38s both }
+.done-h { margin: 0; font: 600 clamp(22px, 2.2vw, 26px)/1.2 var(--display); color: var(--ink) }
+.done-p { margin: 0; max-width: 34ch; font-size: 16px; line-height: 1.5; color: var(--ink-2) }
+.done-p b { font-weight: 500; color: var(--navy); overflow-wrap: anywhere }
+@keyframes done-rise { from { opacity: 0; transform: translateY(10px) } }
+@keyframes done-pop { from { opacity: 0; transform: scale(.6) } }
+@keyframes done-ring { from { opacity: .6; transform: scale(1) } to { opacity: 0; transform: scale(1.7) } }
 
 /* footer */
 .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding-block: 28px 40px; font-size: 14px; color: var(--mid) }

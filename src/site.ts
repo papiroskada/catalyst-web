@@ -15,8 +15,9 @@ export const SITE = {
   // Optional: a Formspree/Basin/Web3Forms-style endpoint that accepts JSON POSTs.
   // Set PUBLIC_FORM_ENDPOINT in .env; without it the form falls back to opening an email.
   formEndpoint: import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined,
-  // Netlify sets NETLIFY=true on its builds: the form then posts to Netlify Forms (see Base.astro).
-  netlifyForms: process.env.NETLIFY === 'true',
+  // Production builds post the form to Netlify Forms (see Base.astro), whether Netlify built the site or it was
+  // uploaded by hand. Only the local dev server falls back to opening the visitor's email app.
+  netlifyForms: import.meta.env.PROD,
   // Netlify's build context. Anything but production (deploy previews, branch deploys) is kept out of search.
   indexable: !process.env.CONTEXT || process.env.CONTEXT === 'production',
   // Optional Plausible analytics: the script address from the site's Plausible settings (cookie-free, no banner needed).

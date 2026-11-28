@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 interface Props {
   endpoint?: string; // a JSON form backend (Formspree-style); takes priority when set
@@ -12,7 +12,7 @@ declare global {
   interface Window { plausible?: (event: string, options?: { props?: Record<string, string> }) => void }
 }
 
-type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent'; name: string } | { kind: 'error'; msg: string };
+type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent'; name: string; email: string; via: 'form' | 'mail' } | { kind: 'error'; msg: string };
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -22,6 +22,9 @@ export default function ContactForm({ endpoint, netlify = false, email, source, 
   // fall through to a native submit that would put the visitor's details in the URL.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  // The form goes inert once sent, so focus moves to the note instead of dropping to the page.
+  const doneRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (state.kind === 'sent') doneRef.current?.focus({ preventScroll: true }); }, [state.kind]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,7 +48,7 @@ export default function ContactForm({ endpoint, netlify = false, email, source, 
       // No form backend configured yet: hand the message to the visitor's mail app.
       const body = `${message}\n\n— ${name} (${mail})`;
       window.location.href = `mailto:${email}?subject=${encodeURIComponent('Enquiry from catalyst website')}&body=${encodeURIComponent(body)}`;
-      return setState({ kind: 'sent', name });
+      return setState({ kind: 'sent', name, email: mail, via: 'mail' });
     }
 
     setState({ kind: 'sending' });
@@ -62,23 +65,38 @@ export default function ContactForm({ endpoint, netlify = false, email, source, 
             body: new URLSearchParams({ 'form-name': 'contact', ...data }).toString(),
           });
       if (!res.ok) throw new Error(String(res.status));
-      setState({ kind: 'sent', name });
+      setState({ kind: 'sent', name, email: mail, via: 'form' });
       window.plausible?.('Contact form sent', { props: { page: source } });
     } catch {
       setState({ kind: 'error', msg: `Something went wrong. Please email us at ${email}.` });
     }
   }
 
-  if (state.kind === 'sent') {
-    return (
-      <div className="cform" role="status">
-        <p className="sent">Thanks, {state.name}. We'll reply within two working days.</p>
-      </div>
-    );
-  }
+  const sent = state.kind === 'sent';
 
+  // After sending, the form stays in place (hidden and inert) under the thank-you note,
+  // so the panel keeps the form's height instead of collapsing to one line.
   return (
-    <form className="cform" method="post" onSubmit={onSubmit} noValidate aria-label="Contact form">
+    <div className="cform-stack">
+    {state.kind === 'sent' && (
+      <div className="cform-done" role="status" tabIndex={-1} ref={doneRef}>
+        <span className="done-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>
+        </span>
+        {state.via === 'form' ? (
+          <>
+            <p className="done-h">Thanks, {state.name}.</p>
+            <p className="done-p">Your message is with us. We'll reply to <b>{state.email}</b> within two working days.</p>
+          </>
+        ) : (
+          <>
+            <p className="done-h">Almost there, {state.name}.</p>
+            <p className="done-p">Your email app opened with the message ready. Press send there and we'll reply within two working days.</p>
+          </>
+        )}
+      </div>
+    )}
+    <form className={sent ? 'cform is-done' : 'cform'} method="post" onSubmit={onSubmit} noValidate aria-label="Contact form" inert={sent} aria-hidden={sent || undefined}>
       <div className="field">
         <label htmlFor={`${idPrefix}-name`}>Your name</label>
         <input id={`${idPrefix}-name`} name="name" autoComplete="name" required placeholder="Jane Smith" onInput={() => setState({ kind: 'idle' })} />
@@ -103,5 +121,6 @@ export default function ContactForm({ endpoint, netlify = false, email, source, 
         {state.kind === 'sending' ? 'Sending…' : 'Send'}
       </button>
     </form>
+    </div>
   );
 }
