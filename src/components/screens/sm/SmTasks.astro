@@ -20,7 +20,7 @@ const tasks = [
 ---
 <SmScreen active="check" crumb="Task management" height={668} label={Astro.props.label}>
   <div class="smt">
-    <div class="hd"><div><h1 class="sm-h1">Task management</h1><p class="sm-sub">Assign and manage tasks for your team members</p></div><span class="sm-btn"><svg viewBox="0 0 24 24" set:html={I.plus} />Create task</span></div>
+    <div class="hd"><div><p class="h1 sm-h1">Task management</p><p class="sm-sub">Assign and manage tasks for your team members</p></div><span class="sm-btn"><svg viewBox="0 0 24 24" set:html={I.plus} />Create task</span></div>
     <div class="sm-stats">
       {stats.map((s) => <div class="sm-card sm-stat" style={`--c:${s.c}`}><span class="lb"><svg viewBox="0 0 24 24" set:html={I[s.i]} />{s.l}</span><b>{s.n}</b><small>{s.s}</small></div>)}
     </div>

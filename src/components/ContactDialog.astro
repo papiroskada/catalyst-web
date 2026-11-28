@@ -20,7 +20,7 @@ const { formOnPage = false } = Astro.props;
     </button>
     <h2 id="cdlg-h">Tell us how your business runs.</h2>
     <p class="cdlg-lede">We will come back within two working days with questions, not a sales pitch. Prefer email? Write to <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
-    <ContactForm client:idle endpoint={SITE.formEndpoint} email={SITE.email} source={Astro.url.pathname} />
+    <ContactForm client:idle endpoint={SITE.formEndpoint} netlify={SITE.netlifyForms} email={SITE.email} source={Astro.url.pathname} />
   </div>
 </dialog>
 

@@ -26,7 +26,7 @@ const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(cta)}`;
           <a class="btn cbtn" href={mailto} data-contact>{cta}</a>
           <a class="mail link" href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </div>
-        <div class="cform-slot"><ContactForm client:idle endpoint={SITE.formEndpoint} email={SITE.email} source={Astro.url.pathname} idPrefix="cf" /></div>
+        <div class="cform-slot"><ContactForm client:idle endpoint={SITE.formEndpoint} netlify={SITE.netlifyForms} email={SITE.email} source={Astro.url.pathname} idPrefix="cf" /></div>
       </>
     ) : (
       <>

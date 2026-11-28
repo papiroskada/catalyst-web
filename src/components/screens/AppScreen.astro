@@ -64,6 +64,8 @@ const icons: Record<string, string> = {
   .scr .app { position: absolute; inset: 0 auto auto 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); transform-origin: 0 0; transform: scale(var(--k, tan(atan2(100cqw, calc(var(--w) * 1px)))));
     font: 400 15px/1.4 'Plex Sans', 'IBM Plex Sans', system-ui, sans-serif; color: #1b2230; background: #f6f7f9; text-align: left; letter-spacing: 0; -webkit-font-smoothing: antialiased }
   .app svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+  /* page headings inside the mock are styled as headings but are not <h1>, so the page keeps one h1 */
+  .app .h1 { display: block; margin: 0; font-family: var(--display); font-weight: 600; text-wrap: balance }
   .app .mono { font-family: 'Plex Mono', 'IBM Plex Mono', ui-monospace, monospace }
 
   .app .side { position: absolute; inset: 0 auto 0 0; width: 248px; background: #fff; border-right: 1px solid #e1e4ea }

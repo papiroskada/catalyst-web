@@ -1,17 +1,22 @@
 import { useEffect, useState, type FormEvent } from 'react';
 
 interface Props {
-  endpoint?: string;
+  endpoint?: string; // a JSON form backend (Formspree-style); takes priority when set
+  netlify?: boolean; // the site is built on Netlify: post to Netlify Forms (form "contact" in Base.astro)
   email: string;
   source: string; // page the enquiry came from, sent with the message
   idPrefix?: string; // keeps field ids unique when a page has two forms (section + dialog)
+}
+
+declare global {
+  interface Window { plausible?: (event: string, options?: { props?: Record<string, string> }) => void }
 }
 
 type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent'; name: string } | { kind: 'error'; msg: string };
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-export default function ContactForm({ endpoint, email, source, idPrefix = 'f' }: Props) {
+export default function ContactForm({ endpoint, netlify = false, email, source, idPrefix = 'f' }: Props) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   // The server-rendered button stays disabled until React takes over, so a click can never
   // fall through to a native submit that would put the visitor's details in the URL.
@@ -28,7 +33,15 @@ export default function ContactForm({ endpoint, email, source, idPrefix = 'f' }:
     if (!name) return setState({ kind: 'error', msg: 'Add your name so we know who to reply to.' });
     if (!EMAIL_RE.test(mail)) return setState({ kind: 'error', msg: 'Enter an email like name@company.com.' });
 
-    if (!endpoint) {
+    // Where the visitor came from, so an enquiry can be traced to a post or campaign.
+    const params = new URLSearchParams(window.location.search);
+    const utm = ['utm_source', 'utm_medium', 'utm_campaign']
+      .map((k) => params.get(k) && `${k.slice(4)}=${params.get(k)}`).filter(Boolean).join(', ');
+    let referrer = '';
+    try { if (document.referrer && new URL(document.referrer).host !== window.location.host) referrer = document.referrer; } catch {}
+    const data = { name, email: mail, message, source, referrer, utm };
+
+    if (!endpoint && !netlify) {
       // No form backend configured yet: hand the message to the visitor's mail app.
       const body = `${message}\n\n— ${name} (${mail})`;
       window.location.href = `mailto:${email}?subject=${encodeURIComponent('Enquiry from catalyst website')}&body=${encodeURIComponent(body)}`;
@@ -37,13 +50,20 @@ export default function ContactForm({ endpoint, email, source, idPrefix = 'f' }:
 
     setState({ kind: 'sending' });
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name, email: mail, message, source }),
-      });
+      const res = endpoint
+        ? await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(data),
+          })
+        : await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ 'form-name': 'contact', ...data }).toString(),
+          });
       if (!res.ok) throw new Error(String(res.status));
       setState({ kind: 'sent', name });
+      window.plausible?.('Contact form sent', { props: { page: source } });
     } catch {
       setState({ kind: 'error', msg: `Something went wrong. Please email us at ${email}.` });
     }

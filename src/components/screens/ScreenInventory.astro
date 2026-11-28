@@ -33,7 +33,7 @@ const icon = {
 ---
 <AppScreen active="Inventory" width={1440} height={640} footTop={824} label={Astro.props.label ?? 'Design inventory: every design in the collection as a card with its sketch, status, supplier, colour and delivery date.'}>
   <div class="inv">
-    <h1 class="ttl">Design inventory <span>· 8 shown</span></h1>
+    <p class="h1 ttl">Design inventory <span>· 8 shown</span></p>
     <span class="seg view" style="left:761px;top:-5px"><span class="on"><svg viewBox="0 0 24 24" set:html={icon.grid} />Gallery</span><span><svg viewBox="0 0 24 24" set:html={icon.list} />Table</span></span>
     <span class="lnk" style="left:943px;top:1px">Export CSV</span>
     <span class="btn dark" style="left:1030px;top:-6px">+ New design</span>

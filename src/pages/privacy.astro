@@ -9,16 +9,18 @@ import { SITE } from '../site';
 
   <h2>What we collect</h2>
   <ul>
-    <li><strong>Contact form and email:</strong> your name, work email and anything you write in your message.</li>
+    <li><strong>Contact form and email:</strong> your name, work email and anything you write in your message, plus the page you sent it from and, if you followed a link from another site or a campaign, that site's address and the campaign name.</li>
     <li><strong>Technical data:</strong> standard server logs (IP address, browser type, pages requested) kept by our hosting provider for security.</li>
   </ul>
-  <p>This website does not use advertising or tracking cookies. [If you add analytics, describe the tool and what it collects here.]</p>
+  {SITE.plausibleScript
+    ? <p>This website does not use cookies. We count visits with Plausible Analytics, which stores no cookies and no personal data: it records pages viewed, the referring site, country and device type in aggregate, and whether the contact form was sent, so no visitor can be identified.</p>
+    : <p>This website does not use cookies or analytics.</p>}
 
   <h2>How we use it</h2>
   <p>We use your details only to reply to your enquiry and, if you become a client, to work with you. We do not sell your information or use it for unrelated marketing.</p>
 
   <h2>Who we share it with</h2>
-  <p>Service providers that help us run this website and handle email: [hosting provider], [form provider], [email provider]. They process data only on our instructions.</p>
+  <p>Service providers that help us run this website and handle email: Netlify (hosting and the contact form){SITE.plausibleScript ? ', Plausible Analytics (visit statistics)' : ''}, [email provider]. They process data only on our instructions.</p>
 
   <h2>How long we keep it</h2>
   <p>Enquiries that do not lead to work are deleted after [24 months]. Client records are kept for as long as the law requires.</p>

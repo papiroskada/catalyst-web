@@ -28,7 +28,7 @@ const trends = [
 ---
 <AppScreen active="Dashboard" height={900} footTop={788} label={Astro.props.label ?? 'The dashboard: collection totals, import statistics with overdue and in-transit counts, a calendar and trend groups.'}>
   <div class="g d">
-    <h1>Dashboard</h1>
+    <p class="h1">Dashboard</p>
     <div class="cur"><span class="eyebrow-s">Current collection</span><i></i><b>Spring 2027</b><span class="num">312</span><span class="rest">· 1 Oct – 15 Mar · Coastline, washed linen and blues</span></div>
 
     <div class="card stats">{stats.map(([l, n]) => <div><span class="eyebrow-s">{l}</span><b>{n}</b></div>)}</div>
@@ -70,7 +70,7 @@ const trends = [
 </AppScreen>
 
 <style is:global>
-  .app .d h1 { top: -3px }
+  .app .d .h1 { top: -3px }
   .app .d .cur { top: 33px; display: flex; align-items: center; gap: 8px; font-size: 16px; color: #5d6676; white-space: nowrap }
   .app .d .cur .eyebrow-s { color: #5d6676 }
   .app .d .cur i { width: 17px; height: 10px; border-radius: 99px; background: #dcefe2; box-shadow: inset 0 0 0 1px #bfdcc9 }
