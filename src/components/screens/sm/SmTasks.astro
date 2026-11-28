@@ -1,0 +1,65 @@
+---
+// Task management: counts above a board of active task cards. Sample data.
+import SmScreen from './SmScreen.astro';
+import { smIcons as I } from './icons';
+interface Props { label: string }
+
+const stats = [
+  { l: 'Active tasks', n: 5, s: 'In progress', i: 'target', c: '#3b6fe0' },
+  { l: 'High priority', n: 1, s: 'Urgent tasks', i: 'alert', c: '#dc3b3b' },
+  { l: 'Completed', n: 2, s: 'Finished tasks', i: 'ok', c: '#1f9d55' },
+  { l: 'Team members', n: 3, s: 'Available', i: 'users', c: '#8b5cf6' },
+];
+const tasks = [
+  { t: 'Requirement gathering', d: 'Interview the first customers and write down the scope, the must-haves and the open questions.', who: 'Ana', a: 'a1', h: '2.5h', date: 'Mar 9', s: 'To do' },
+  { t: 'Post-launch review', d: 'Run a short lessons-learned session after the release.', who: 'Sam', a: 'a2', h: '1h', date: 'Mar 10', s: 'To do', warn: true },
+  { t: 'Staging environment', d: 'Set up staging with automatic deploys from the main branch.', who: 'Ana', a: 'a1', h: '1h', date: 'Mar 13', s: 'To do' },
+  { t: 'Test plan for the beta', d: 'List the flows to test before inviting the first twenty users.', who: 'Lena', a: 'a3', h: '', date: '', s: 'To do' },
+  { t: 'Sprint planning', d: 'Pick the next two weeks of work from the backlog and size each task.', who: 'Marco', a: 'a4', h: '1h', date: 'Mar 12', s: 'In progress' },
+];
+---
+<SmScreen active="check" crumb="Task management" height={668} label={Astro.props.label}>
+  <div class="smt">
+    <div class="hd"><div><h1 class="sm-h1">Task management</h1><p class="sm-sub">Assign and manage tasks for your team members</p></div><span class="sm-btn"><svg viewBox="0 0 24 24" set:html={I.plus} />Create task</span></div>
+    <div class="sm-stats">
+      {stats.map((s) => <div class="sm-card sm-stat" style={`--c:${s.c}`}><span class="lb"><svg viewBox="0 0 24 24" set:html={I[s.i]} />{s.l}</span><b>{s.n}</b><small>{s.s}</small></div>)}
+    </div>
+    <div class="tsec"><span class="ic"><svg viewBox="0 0 24 24" set:html={I.list} /></span><div><b>Active tasks</b><span>5 tasks in progress</span></div></div>
+    <div class="board">
+      {tasks.map((k) => (
+        <div class:list={['sm-card', 'tk', { warn: k.warn }]}>
+          {k.warn && <span class="flag"><svg viewBox="0 0 24 24" set:html={I.warn} />Needs reassignment: assignee left</span>}
+          <div class="th"><b>{k.t}</b><span class="sm-tag">{k.s}</span></div>
+          <p>{k.d}</p>
+          <div class="tf">
+            <span class={`av ${k.a}`}>{k.who[0]}</span>{k.who}
+            {k.warn && <span class="off">Offboarded</span>}
+            {k.h && <><i></i>{k.h}<i></i>{k.date}, 2027</>}
+            <span class="act"><svg viewBox="0 0 24 24" set:html={I.pencil} /><svg viewBox="0 0 24 24" set:html={I.bin} /></span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</SmScreen>
+
+<style is:global>
+  .smt .hd { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px }
+  .smt .tsec { display: flex; align-items: center; gap: 14px; margin: 30px 0 16px }
+  .smt .tsec .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #e8eefc; color: #3b6fe0 }
+  .smt .tsec svg { width: 20px; height: 20px }
+  .smt .tsec b { display: block; font-size: 22px; font-weight: 600; line-height: 26px }
+  .smt .tsec span:not(.ic) { font-size: 15px; color: #6b6980 }
+  .smt .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch }
+  .smt .tk { display: flex; flex-direction: column; padding: 18px 18px 14px }
+  .smt .flag { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 6px 10px; border-radius: 8px; background: #fdf3df; border: 1px solid #f3d395; font-size: 13.5px; font-weight: 500; color: #8a5a0c }
+  .smt .flag svg { width: 15px; height: 15px }
+  .smt .th { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px }
+  .smt .th b { font-size: 16px; font-weight: 600 }
+  .smt .tk p { margin: 6px 0 16px; font-size: 14px; line-height: 20px; color: #6b6980; height: 40px; overflow: hidden }
+  .smt .tf { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid #efeef4; font-size: 14px; color: #3c3a4d; white-space: nowrap }
+  .smt .tf i { width: 3px; height: 3px; border-radius: 9px; background: #a9a7b8 }
+  .smt .off { padding: 1px 7px; border: 1px solid #e2e0ea; border-radius: 6px; font-size: 12px; color: #6b6980 }
+  .smt .act { margin-left: auto; display: flex; gap: 14px; color: #5f5d72 }
+  .smt .act svg { width: 17px; height: 17px }
+</style>

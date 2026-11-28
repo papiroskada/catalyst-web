@@ -2,19 +2,99 @@
 // Home page, right after the hero: who we are and how we start.
 // One large statement (the section's heading) and one paragraph. On desktop the section fills the
 // screen, with the text centred vertically in it.
+//
+// Scroll reveal (script below):
+// - Desktop: the section is pinned. It becomes a taller track and the text holds still on screen
+//   while the statement lights up word by word; then the paragraph fades in all at once and the
+//   page carries on. Agreed with the owner as an exception to the "nothing pinned next to the
+//   Your words stack" rule; the pause is kept short (1.5 screens) for that reason.
+// - Phones and tablets: no pinning, the words light up during normal scrolling.
+// It plays once: after the first full pass the pin is removed (the scroll position is corrected so
+// nothing jumps) and the text stays fully shown, also on later visits in the same browser tab.
+// Without JavaScript or with reduced motion everything is simply shown.
 ---
-<section class="about" id="about" aria-labelledby="about-h"><div class="wrap">
+<section class="about" id="about" aria-labelledby="about-h"><div class="pin"><div class="wrap">
   <h2 class="about-big" id="about-h">We are developers and designers who build the kind of system a company runs on day to day: orders, materials, production, deliveries.</h2>
   <p class="about-text" id="approach">No off-the-shelf package to bend your business around. Before we build anything, we sit down with your team. We learn that sales calls it a job, not a project, and that the warehouse says partial when half an order has shipped. Those words, and the way work really moves between people, become the shape of your system.</p>
-</div></section>
+</div></div></section>
 
 <style>
-  .about { display: flex; align-items: center; min-height: 100svh }
+  .about .pin { display: flex; align-items: center; min-height: 100svh }
   .about .wrap { width: 100%; padding-block: clamp(96px, 12vh, 140px) }
   .about-big { margin: 0; font: 400 clamp(30px, 3.3vw, 48px)/1.25 var(--body); letter-spacing: -.015em; color: var(--ink); overflow-wrap: break-word; min-width: 0; text-wrap: pretty }
   .about-text { margin: 48px 0 0; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: var(--body-ink); text-indent: 3em; text-wrap: pretty }
 
+  /* scroll reveal: only under .armed, which the script adds */
+  .about.armed :global(.w) { opacity: var(--o, .15) }
+  .about.armed .about-text { opacity: 0; transform: translateY(18px); transition: opacity .7s ease-out, transform .8s cubic-bezier(.2, .7, .2, 1) }
+  .about.armed.done .about-text { opacity: 1; transform: none }
+  /* pinned (desktop): a 2.5-screen track; the text stays on screen for the extra 1.5 screens */
+  .about.pinned { height: 250svh }
+  .about.pinned .pin { position: sticky; top: 0; height: 100svh; min-height: 0 }
+
   /* tablets and phones: no full-screen stretch, just normal section spacing */
-  @media (max-width: 900px) { .about { display: block; min-height: 0 } .about .wrap { padding-block: 120px } .about-text { margin-top: 28px } }
+  @media (max-width: 900px) { .about .pin { display: block; min-height: 0 } .about .wrap { padding-block: 120px } .about-text { margin-top: 28px } }
   @media (max-width: 640px) { .about .wrap { padding-block: 80px } .about-big { font-size: 26px } .about-text { margin-top: 20px; font-size: 18px; text-indent: 2em } }
 </style>
+
+<script>
+  const about = document.querySelector<HTMLElement>('.about');
+  const big = about?.querySelector<HTMLElement>('.about-big');
+  const SEEN = 'catalyst-about-seen';
+  const seen = () => { try { return sessionStorage.getItem(SEEN) === '1'; } catch { return false; } };
+  if (about && big && !seen() && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // split the statement into words; the heading keeps its full text for screen readers
+    const text = big.textContent!.trim();
+    big.setAttribute('aria-label', text);
+    big.innerHTML = text.split(/\s+/).map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+    const words = Array.from(big.querySelectorAll<HTMLElement>('.w'));
+    about.classList.add('armed');
+    const desktop = matchMedia('(min-width: 901px)');
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
+    let ticking = false;
+    // after the first full pass: drop the pin and the reveal, keep the text where it is on screen
+    const finish = () => {
+      try { sessionStorage.setItem(SEEN, '1'); } catch {}
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', update);
+      const before = about.offsetHeight;
+      const below = about.getBoundingClientRect().top < 0;
+      about.classList.remove('pinned', 'armed', 'done');
+      if (below) window.scrollBy({ top: -(before - about.offsetHeight), behavior: 'instant' });
+    };
+    const update = () => {
+      ticking = false;
+      const pinned = desktop.matches;
+      about.classList.toggle('pinned', pinned);
+      const vh = window.innerHeight;
+      let lit: number, show: boolean;
+      if (pinned) {
+        // how far through the pinned stretch we are: 0 when it starts, 1 when the page moves on
+        const r = about.getBoundingClientRect();
+        const p = clamp(-r.top / (r.height - vh));
+        if (p >= 1) return finish();
+        lit = clamp(p / 0.7);            // words light up over the first 70%
+        show = p >= 0.75;               // then the paragraph appears
+      } else {
+        // 0 when the statement's top reaches 85% of the screen, 1 when its bottom passes 55%
+        const r = big.getBoundingClientRect();
+        lit = clamp((vh * 0.85 - r.top) / (vh * 0.3 + r.height));
+        show = lit >= 1;
+      }
+      const n = lit * words.length;
+      words.forEach((w, i) => w.style.setProperty('--o', String(0.15 + 0.85 * clamp(n - i))));
+      about.classList.toggle('done', show);
+      // phones: once everything is lit, leave it lit (the paragraph keeps its fade-in)
+      if (!pinned && show) {
+        try { sessionStorage.setItem(SEEN, '1'); } catch {}
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', update);
+      }
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+</script>

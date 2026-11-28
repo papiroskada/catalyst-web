@@ -1,0 +1,67 @@
+---
+// Token analytics: distribution totals and the contributor leaderboard. Sample data.
+import SmScreen from './SmScreen.astro';
+import { smIcons as I } from './icons';
+interface Props { label: string }
+
+const stats = [
+  { l: 'Total distributed', n: '150', s: 'Tokens awarded', i: 'trend', c: '#1f9d55' },
+  { l: 'Active members', n: '3', s: 'Currently active out of 4', i: 'users', c: '#8b5cf6', bar: 75 },
+  { l: 'Average per member', n: '50', s: 'Token average', i: 'target', c: '#8b5cf6' },
+  { l: 'Supply remaining', n: '9,850', s: '98.5% remaining', i: 'pulse', c: '#e0602f', bar: 98.5 },
+];
+const board = [
+  { n: 'Ana', r: 'Product', a: 'a1', p: 80, i: 'crown', c: '#d99a14', top: true },
+  { n: 'Marco', r: 'Engineering', a: 'a4', p: 45, i: 'medal', c: '#8f8da0' },
+  { n: 'Lena', r: 'Design', a: 'a3', p: 25, i: 'medal', c: '#c07a3a' },
+  { n: 'Sam', r: 'Marketing', a: 'a2', p: 0, i: '', c: '', off: true },
+];
+---
+<SmScreen active="trend" crumb="Token analytics" height={640} label={Astro.props.label}>
+  <div class="smk">
+    <h1 class="sm-h1">Token analytics</h1>
+    <p class="sm-sub">Track team performance and token distribution across your organisation</p>
+    <div class="sm-stats">
+      {stats.map((s) => (
+        <div class="sm-card sm-stat" style={`--c:${s.c};--n:#15141f`}>
+          <span class="lb boxed"><svg viewBox="0 0 24 24" set:html={I[s.i]} />{s.l}</span><b>{s.n}</b><small>{s.s}</small>
+          {s.bar && <div class="sm-bar"><i style={`width:${s.bar}%`}></i></div>}
+        </div>
+      ))}
+    </div>
+    <div class="lbd sm-card">
+      <div class="lh"><span class="ic"><svg viewBox="0 0 24 24" set:html={I.medal} /></span><b>Leaderboard: top performers</b></div>
+      <p class="ls">Members ranked by total tokens earned, including former members</p>
+      {board.map((m, i) => (
+        <div class:list={['row', { top: m.top }]}>
+          <span class="rk" style={`color:${m.c}`}>{m.i ? <svg viewBox="0 0 24 24" set:html={I[m.i]} /> : `#${i + 1}`}</span>
+          <span class={`av ${m.a}`}>{m.n[0]}</span>
+          <div class="who"><b>{m.n}{m.off && <em>Left</em>}</b><span>{m.r}</span></div>
+          <div class="pts"><b>{m.p}</b><span>tokens</span></div>
+        </div>
+      ))}
+    </div>
+  </div>
+</SmScreen>
+
+<style is:global>
+  .smk .sm-stats { margin-top: 22px }
+  .smk .lbd { margin-top: 22px; padding: 20px 22px 8px }
+  .smk .lh { display: flex; align-items: center; gap: 12px }
+  .smk .lh .ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #f0eafe; color: #8b5cf6 }
+  .smk .lh svg { width: 19px; height: 19px }
+  .smk .lh b { font-size: 21px; font-weight: 600 }
+  .smk .ls { margin: 6px 0 14px; font-size: 15px; color: #6b6980 }
+  .smk .row { display: flex; align-items: center; gap: 18px; height: 68px; margin-bottom: 10px; padding: 0 22px; border: 1px solid #efeef4; border-radius: 12px }
+  .smk .row.top { background: #fdf8ec; border-color: #f3e2b5 }
+  .smk .rk { display: grid; place-items: center; width: 30px; font-size: 14px; font-weight: 600; color: #6b6980 }
+  .smk .rk svg { width: 21px; height: 21px }
+  .smk .row .av { width: 40px; height: 40px; font-size: 16px }
+  .smk .who { flex: 1 }
+  .smk .who b { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600 }
+  .smk .who em { padding: 1px 8px; border: 1px solid #e2e0ea; border-radius: 6px; font: 500 12px/18px inherit; font-style: normal; color: #6b6980 }
+  .smk .who > span { font-size: 14px; color: #6b6980 }
+  .smk .pts { text-align: right }
+  .smk .pts b { display: block; font-size: 24px; font-weight: 700; line-height: 26px; color: #7c4ddf }
+  .smk .pts span { font-size: 12.5px; color: #6b6980 }
+</style>

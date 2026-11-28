@@ -1,0 +1,83 @@
+---
+// Company profile, step 2 of the equity setup: share count, employee pool and the live split. Sample data.
+import SmScreen from './SmScreen.astro';
+import { smIcons as I } from './icons';
+interface Props { label: string }
+
+const steps = ['Step 1: The basics', 'Step 2: Share setup', 'Step 3: Founder cap table', 'Step 4: Equity pool & plan'];
+const ticks = ['1% Minimal', '5% Lean', '10% Conservative', '15% Standard start', '20% Aggressive hiring'];
+---
+<SmScreen active="building" crumb="Company profile" height={640} label={Astro.props.label}>
+  <div class="sme">
+    <div class="steps">
+      {steps.map((s, i) => <span class:list={{ on: i === 1 }}>{s}</span>)}
+      <b>50% complete</b>
+    </div>
+    <div class="prog"><i></i></div>
+    <div class="st"><span class="ic"><svg viewBox="0 0 24 24" set:html={I.coins} /></span><div><b>Step 2: Share setup</b><span>Define the company share count and the employee equity pool before founder planning.</span></div></div>
+    <div class="cols">
+      <div>
+        <div class="fl"><span>Total authorised shares <em>*</em></span><span class="chip">Set 10M</span></div>
+        <div class="inp">10,000,000</div>
+        <p class="hint">A 10,000,000 default is founder-friendly and common at pre-seed stage.</p>
+      </div>
+      <div>
+        <div class="fl"><span>Employee equity pool (%) <em>*</em> <svg viewBox="0 0 24 24" set:html={I.info} /></span></div>
+        <div class="sld">
+          <div class="track"><i></i><span class="knob"></span></div>
+          <div class="tk">{ticks.map((t) => <span>{t}</span>)}</div>
+        </div>
+        <div class="pct"><span class="inp">10</span>%</div>
+        <p class="that">That is <b>1,000,000 shares</b> reserved for the employee equity pool.</p>
+      </div>
+    </div>
+    <div class="split sm-card">
+      <div class="pie"><i></i><span>Live equity split</span></div>
+      <div class="rows">
+        <div class="r"><div><b>Founder / company reserve</b><span>90.0%</span></div><div class="sm-bar"><i style="width:90%"></i></div></div>
+        <div class="r"><div><b>Future team pool</b><span>10.0%</span></div><div class="sm-bar g"><i style="width:10%"></i></div></div>
+        <p>Founder and company reserve: 9,000,000 shares. Team pool reserve: 1,000,000 shares.</p>
+      </div>
+    </div>
+  </div>
+</SmScreen>
+
+<style is:global>
+  .sme .steps { display: flex; align-items: center; gap: 8px }
+  .sme .steps span { padding: 6px 13px; border: 1px solid #e2e0ea; border-radius: 99px; background: #fff; font-size: 14px; font-weight: 500; color: #3c3a4d }
+  .sme .steps span.on { background: #8b5cf6; border-color: #8b5cf6; color: #fff }
+  .sme .steps b { margin-left: auto; padding: 4px 10px; border: 1px solid #e2e0ea; border-radius: 8px; background: #fff; font-size: 13.5px; font-weight: 600 }
+  .sme .prog { height: 6px; margin-top: 14px; border-radius: 9px; background: #e9e7f1 }
+  .sme .prog i { display: block; width: 50%; height: 100%; border-radius: 9px; background: #8b5cf6 }
+  .sme .st { display: flex; align-items: flex-start; gap: 14px; margin: 28px 0 26px }
+  .sme .st .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #e2f4e8; color: #1f9d55 }
+  .sme .st svg { width: 20px; height: 20px }
+  .sme .st b { display: block; font-size: 21px; font-weight: 600; line-height: 26px }
+  .sme .st span:not(.ic) { font-size: 15px; color: #6b6980 }
+  .sme .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px }
+  .sme .fl { display: flex; align-items: center; justify-content: space-between; height: 32px; font-size: 15.5px; font-weight: 500 }
+  .sme .fl em { font-style: normal; color: #dc3b3b }
+  .sme .fl svg { width: 15px; height: 15px; vertical-align: -2px; color: #6b6980 }
+  .sme .chip { padding: 4px 11px; border: 1px solid #e2e0ea; border-radius: 8px; font-size: 13.5px; font-weight: 600 }
+  .sme .inp { display: flex; align-items: center; height: 44px; margin-top: 10px; padding: 0 14px; border: 1px solid #dcdae6; border-radius: 10px; background: #fff; font-size: 16px }
+  .sme .hint { margin: 8px 0 0; font-size: 13.5px; color: #6b6980 }
+  .sme .sld { margin-top: 10px; padding: 16px 14px 12px; border: 1px solid #e7e6ef; border-radius: 12px; background: #fff }
+  .sme .track { position: relative; height: 6px; border-radius: 9px; background: #e9e7f1 }
+  .sme .track i { position: absolute; inset: 0 auto 0 0; width: 47.4%; border-radius: 9px; background: #8b5cf6 }
+  .sme .knob { position: absolute; left: 47.4%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 99px; background: #8b5cf6; box-shadow: 0 0 0 4px #fff, 0 0 0 5px #d9cdfb }
+  .sme .tk { display: flex; justify-content: space-between; margin-top: 14px; font-size: 12px; color: #6b6980 }
+  .sme .pct { display: flex; align-items: center; gap: 12px; font-size: 16px; color: #6b6980 }
+  .sme .pct .inp { width: 110px; color: #15141f }
+  .sme .that { margin: 12px 0 0; font-size: 15px }
+  .sme .split { display: grid; grid-template-columns: 210px 1fr; gap: 20px; align-items: center; margin-top: 24px; padding: 18px 22px }
+  .sme .pie { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13.5px; color: #6b6980 }
+  .sme .pie i { width: 150px; height: 150px; border-radius: 50%; background: conic-gradient(#2fb36a 0 36deg, #8b5cf6 36deg 360deg) }
+  .sme .rows { display: flex; flex-direction: column; gap: 12px }
+  .sme .r { padding: 12px 14px; border: 1px solid #efeef4; border-radius: 10px }
+  .sme .r > div:first-child { display: flex; justify-content: space-between; font-size: 15px }
+  .sme .r b { font-weight: 500 }
+  .sme .r .sm-bar { margin-top: 10px }
+  .sme .sm-bar.g { background: #e2f4e8 }
+  .sme .sm-bar.g i { background: #2fb36a }
+  .sme .rows p { margin: 0; font-size: 13.5px; color: #6b6980 }
+</style>

@@ -1,0 +1,99 @@
+---
+// A StartupMode screen drawn in HTML instead of a screenshot, in the app's light theme, so every letter
+// stays as sharp as live text. Laid out at its real width and scaled to the width of its frame,
+// like AppScreen.astro does for the apparel product. Sample data only.
+//
+// Props: active – which rail icon is highlighted (omit with `bare`)
+//        crumb  – the last breadcrumb
+//        width / height – size of the drawn area in app pixels
+//        bare   – draw only the slot (a close-up of one widget), without the app's bars
+//        label  – accessible description of the whole screen
+interface Props { active?: string; crumb?: string; width?: number; height: number; bare?: boolean; label: string }
+const { active, crumb, width = 1200, height, bare = false, label } = Astro.props;
+import { smIcons } from './icons';
+
+const rail = ['home', 'grid', 'building', 'clock', 'users', 'check', 'trophy', 'trend', 'shield', 'bars'];
+---
+<div class:list={['sms', { bare }]} role="img" aria-label={label} style={`--w:${width};--h:${height}`}>
+  <div class="smapp" aria-hidden="true">
+    {bare ? <slot /> : (
+      <>
+        <header class="sm-top">
+          <span class="sm-logo"><svg viewBox="0 0 24 24"><path d="M2.5 3.5h19L12 21 2.5 3.5Z" /></svg>StartupMode</span>
+          <nav class="sm-nav"><span class="on">Dashboard</span><span>Documentation</span></nav>
+          <span class="sm-me"><span class="sm-bell"><svg viewBox="0 0 24 24" set:html={smIcons.bell} /><b>3</b></span>Mike<span class="sm-ava">M</span></span>
+        </header>
+        <aside class="sm-rail">
+          {rail.map((r) => <span class:list={['ri', { on: r === active }]}><svg viewBox="0 0 24 24" set:html={smIcons[r]} /></span>)}
+        </aside>
+        <div class="sm-crumbs"><span>Workspace</span><svg viewBox="0 0 24 24" set:html={smIcons.chev} /><span>Northwind Labs</span><svg viewBox="0 0 24 24" set:html={smIcons.chev} /><b>{crumb}</b></div>
+        <main class="sm-main"><slot /></main>
+      </>
+    )}
+  </div>
+</div>
+
+<style is:global>
+  .sms { position: relative; container-type: inline-size; aspect-ratio: var(--w) / var(--h); overflow: hidden; background: #f6f6fa }
+  .sms.bare { background: #fff }
+  .sms .smapp { position: absolute; inset: 0 auto auto 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); transform-origin: 0 0; transform: scale(var(--k, tan(atan2(100cqw, calc(var(--w) * 1px)))));
+    font: 400 15px/1.4 'Plex Sans', 'IBM Plex Sans', system-ui, sans-serif; color: #15141f; text-align: left; letter-spacing: 0; -webkit-font-smoothing: antialiased }
+  .smapp svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+
+  .smapp .sm-top { position: absolute; inset: 0 0 auto 0; height: 60px; display: flex; align-items: center; padding: 0 28px; background: #fff; border-bottom: 1px solid #e7e6ef }
+  .smapp .sm-logo { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 500; letter-spacing: -.01em }
+  .smapp .sm-logo svg { width: 26px; height: 26px; fill: #8b5cf6; stroke: none }
+  .smapp .sm-nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 28px; font-size: 15px; font-weight: 500; color: #3c3a4d }
+  .smapp .sm-nav .on { color: #7c4ddf; font-weight: 600 }
+  .smapp .sm-me { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500 }
+  .smapp .sm-bell { position: relative; margin-right: 10px; color: #3c3a4d }
+  .smapp .sm-bell svg { width: 22px; height: 22px; display: block }
+  .smapp .sm-bell b { position: absolute; top: -7px; right: -9px; display: grid; place-items: center; min-width: 18px; height: 18px; border-radius: 99px; background: #8b5cf6; color: #fff; font-size: 11px; font-weight: 600 }
+  .smapp .sm-ava { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 99px; background: #ede7fd; color: #5b34c4; font-weight: 600 }
+
+  .smapp .sm-rail { position: absolute; left: 0; top: 60px; bottom: 0; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 20px; background: #fff; border-right: 1px solid #e7e6ef }
+  .smapp .ri { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: #5f5d72 }
+  .smapp .ri svg { width: 20px; height: 20px }
+  .smapp .ri.on { background: #8b5cf6; color: #fff }
+  .smapp .sm-crumbs { position: absolute; left: 64px; right: 0; top: 60px; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 26px; font-size: 15px; color: #6b6980; border-bottom: 1px solid #e7e6ef; background: #fbfbfd }
+  .smapp .sm-crumbs svg { width: 14px; height: 14px; stroke-width: 2 }
+  .smapp .sm-crumbs b { font-weight: 500; color: #15141f }
+  .smapp .sm-main { position: absolute; left: 90px; right: 28px; top: 132px }
+
+  /* shared pieces */
+  .smapp .sm-h1 { margin: 0; font-size: 30px; font-weight: 600; line-height: 36px; letter-spacing: -.01em }
+  .smapp .sm-sub { margin: 2px 0 0; font-size: 16px; color: #6b6980 }
+  .smapp .sm-card { background: #fff; border: 1px solid #e7e6ef; border-radius: 14px }
+  .smapp .sm-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 10px; background: #8b5cf6; color: #fff; font-size: 15px; font-weight: 600 }
+  .smapp .sm-btn svg { width: 16px; height: 16px; stroke-width: 2.2 }
+  .smapp .sm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px }
+  .smapp .sm-stat { position: relative; overflow: hidden; padding: 20px 22px 18px }
+  .smapp .sm-stat::after { content: ""; position: absolute; top: -34px; right: -24px; width: 90px; height: 90px; border-radius: 50%; background: var(--c); opacity: .08 }
+  .smapp .sm-stat .lb { display: flex; align-items: center; gap: 8px; font-size: 15px; color: #3c3a4d }
+  .smapp .sm-stat .lb svg { width: 17px; height: 17px; color: var(--c) }
+  .smapp .sm-stat .lb.boxed svg { box-sizing: content-box; padding: 6px; border-radius: 8px; background: color-mix(in srgb, var(--c) 12%, transparent) }
+  .smapp .sm-stat b { display: block; margin-top: 8px; font-size: 34px; font-weight: 700; line-height: 40px; color: var(--n, var(--c)) }
+  .smapp .sm-stat small { display: block; margin-top: 2px; font-size: 13px; color: #6b6980 }
+  .smapp .sm-bar { height: 6px; margin-top: 10px; border-radius: 9px; background: #ece9f7; overflow: hidden }
+  .smapp .sm-bar i { display: block; height: 100%; border-radius: 9px; background: #8b5cf6 }
+  .smapp .sm-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border: 1px solid #e2e0ea; border-radius: 7px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #3c3a4d; white-space: nowrap }
+  .smapp .av { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 99px; font-size: 12px; font-weight: 600; color: #3a2a6b }
+  .smapp .a1 { background: #f8d8c6 } .smapp .a2 { background: #d4e6fb } .smapp .a3 { background: #fbd6e5 } .smapp .a4 { background: #d8efdc }
+</style>
+
+<script>
+  // Scale each drawn screen to the width of its frame (iPhone Safari gets the CSS fallback wrong).
+  // On phones full screens are drawn 1.5x larger and cropped to their top-left, like a close-up.
+  const screens = document.querySelectorAll<HTMLElement>('.sms');
+  const phone = matchMedia('(max-width: 640px)');
+  const fit = (el: HTMLElement, width: number) => {
+    const w = parseFloat(getComputedStyle(el).getPropertyValue('--w')) || 1200;
+    el.style.setProperty('--k', ((width / w) * (phone.matches && !el.classList.contains('bare') ? 1.5 : 1)).toFixed(5));
+  };
+  phone.addEventListener('change', () => screens.forEach((el) => fit(el, el.clientWidth)));
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target as HTMLElement, e.contentRect.width)));
+    screens.forEach((el) => ro.observe(el));
+  }
+  screens.forEach((el) => fit(el, el.clientWidth));
+</script>

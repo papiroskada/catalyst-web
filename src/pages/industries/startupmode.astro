@@ -1,16 +1,11 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Contact from '../../components/Contact.astro';
 import Icon from '../../components/Icon.astro';
-import cTask from '../../assets/screens/smc-task.png';
-import cChart from '../../assets/screens/smc-chart.png';
-import cTokens from '../../assets/screens/smc-tokens.png';
-import cEquity from '../../assets/screens/smc-equity.png';
-import cDone from '../../assets/screens/smc-done.png';
-import tasks from '../../assets/screens/sm-tasks.png';
-import equity from '../../assets/screens/sm-equity.png';
-import tokens from '../../assets/screens/sm-tokens.png';
+import SmPiece from '../../components/screens/sm/SmPiece.astro';
+import SmTasks from '../../components/screens/sm/SmTasks.astro';
+import SmEquity from '../../components/screens/sm/SmEquity.astro';
+import SmTokens from '../../components/screens/sm/SmTokens.astro';
 import { breadcrumbs, softwareApp } from '../../lib/schema';
 
 const PRODUCT = 'https://startupmode.app/';
@@ -35,19 +30,19 @@ const features = [
     id: 'work', tab: 'Tasks & timesheets', title: 'Work and hours in one trail.',
     text: 'Every task keeps its history, comments and files. Time is logged against the task it was spent on, so reviews happen with the facts in front of you instead of a chase for updates.',
     ticks: ['To-do, in review and done, with deadlines and owners', 'Timesheets submitted, reviewed and approved in the app', 'Optional Jira connection for teams already using it'],
-    img: tasks, alt: 'StartupMode task management: counts of active, high-priority and completed tasks above a board of active task cards.',
+    Screen: SmTasks, alt: 'StartupMode task management: counts of active, high-priority and completed tasks above a board of active task cards.',
   },
   {
     id: 'equity', tab: 'Equity & cap table', title: 'Ownership without the spreadsheet.',
     text: "Set up the company's shares, define vesting by role or person and issue certificates when a decision is made. The cap table updates with every change, so everyone works from the current picture.",
     ticks: ['Cliffs, vesting periods and allocations per role', 'Share certificates generated as PDF', 'Members can follow their own vesting progress'],
-    img: equity, alt: 'StartupMode share setup: authorised shares, the employee equity pool and a chart of founder and pool ownership.',
+    Screen: SmEquity, alt: 'StartupMode share setup: authorised shares, the employee equity pool and the live split of founder and pool ownership.',
   },
   {
     id: 'tokens', tab: 'Token rewards', title: 'Make contribution visible.',
     text: 'Approved work earns tokens by rules the founder sets. A ledger records every reward and a leaderboard shows who is moving the company forward.',
     ticks: ['Token values by task type, role or contribution', 'Streak and bonus rules for consistent work', 'A permanent ledger of every reward'],
-    img: tokens, alt: 'StartupMode token analytics: total tokens distributed, active members and a leaderboard of top contributors.',
+    Screen: SmTokens, alt: 'StartupMode token analytics: total tokens distributed, active members and a leaderboard of top contributors.',
   },
 ];
 
@@ -59,14 +54,13 @@ const caps = [
   { icon: 'history', title: 'Audit trail', text: 'Every submission and decision is time-stamped, so reporting holds up later.' },
 ];
 
-// Hero collage: close crops of real StartupMode screens (cut from the sm-*.png screenshots).
+// Hero collage: close-ups of single StartupMode widgets, drawn in HTML (components/screens/sm).
 // x/y/w are % of the collage box; depth sets how much a piece drifts while scrolling.
-const collage = [
-  { img: cChart, alt: 'Activity timeline: tasks and submissions over the last seven days.', x: 10, y: 23, w: 108, depth: 0.02, cls: 'big' },
-  { img: cTask, alt: 'A task card flagged "Needs reassignment" because its assignee left.', x: 0, y: 0, w: 64, depth: 0.06 },
-  { img: cEquity, alt: 'Live equity split: founder reserve and future team pool.', x: 0, y: 64, w: 76, depth: 0.05 },
-  { img: cTokens, alt: 'Token analytics tile: 15 points distributed.', x: 64, y: 52, w: 38, depth: 0.09 },
-  { img: cDone, alt: 'Tasks tile: 2 completed.', x: 62, y: 82, w: 34, depth: 0.11 },
+const collage: { kind: 'chart' | 'task' | 'equity' | 'tokens' | 'done'; alt: string; x: number; y: number; w: number; depth: number; cls?: string }[] = [
+  { kind: 'chart', alt: 'Activity timeline: tasks and submissions over the last seven days.', x: 8, y: 0, w: 100, depth: 0.02, cls: 'big' },
+  { kind: 'equity', alt: 'Live equity split: founder reserve and future team pool.', x: 0, y: 58, w: 74, depth: 0.05 },
+  { kind: 'tokens', alt: 'Token analytics tile: 150 tokens distributed.', x: 64, y: 38, w: 36, depth: 0.09 },
+  { kind: 'done', alt: 'Tasks tile: 2 completed.', x: 62, y: 74, w: 34, depth: 0.11 },
 ];
 ---
 <Base
@@ -90,7 +84,7 @@ const collage = [
         <div class="collage">
           {collage.map((c, i) => (
             <div class:list={['piece', c.cls]} style={`--x:${c.x}%;--y:${c.y}%;--w:${c.w}%;--depth:${c.depth};--i:${i}`}>
-              <Image src={c.img} alt={c.alt} widths={[480, 960, Math.min(c.img.width, 1600)]} sizes={`(max-width: 980px) ${c.w}vw, ${Math.round(c.w * 6.4)}px`} loading="eager" />
+              <SmPiece kind={c.kind} label={c.alt} />
             </div>
           ))}
         </div>
@@ -145,10 +139,11 @@ const collage = [
             <p>{f.text}</p>
             <ul class="ticks">{f.ticks.map((t) => <li><Icon name="check" sw={2} />{t}</li>)}</ul>
           </div>
-          <div class="tshot"><Image src={f.img} alt={f.alt} widths={[640, 1180, 2400]} sizes="(max-width: 980px) 92vw, 760px" loading={i === 0 ? 'eager' : 'lazy'} /></div>
+          <div class="tshot"><f.Screen label={f.alt} /></div>
         </article>
       ))}
     </div>
+    <p class="note">Screens drawn from the product. People, tasks and numbers are sample data.</p>
   </div></section>
 
   <section class="sec" id="all" aria-labelledby="all-h" style="padding-top:0"><div class="wrap capwrap">
@@ -185,10 +180,9 @@ const collage = [
   .tags span { font-size: 14px; color: var(--navy); background: var(--tint-4); padding: 7px 14px; border-radius: 999px }
   .smfig { margin: 0; min-width: 0 }
   /* collage of product details; pieces float in on load and drift slightly while scrolling */
-  .collage { position: relative; aspect-ratio: 10 / 8 }
-  .piece { position: absolute; left: var(--x); top: var(--y); width: var(--w); border-radius: 14px; overflow: hidden; background: var(--night); border: 1px solid color-mix(in srgb, var(--surface) 8%, transparent); box-shadow: 0 24px 50px color-mix(in srgb, var(--navy) 22%, transparent), 0 2px 6px color-mix(in srgb, var(--navy) 10%, transparent); transform: translateY(calc(var(--shift, 0px) * var(--depth) * -1)); animation: pin .8s cubic-bezier(.2, .7, .2, 1) calc(.1s + var(--i) * .1s) both }
+  .collage { position: relative; aspect-ratio: 10 / 7 }
+  .piece { position: absolute; left: var(--x); top: var(--y); width: var(--w); border-radius: 14px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 24px 50px color-mix(in srgb, var(--navy) 22%, transparent), 0 2px 6px color-mix(in srgb, var(--navy) 10%, transparent); transform: translateY(calc(var(--shift, 0px) * var(--depth) * -1)); animation: pin .8s cubic-bezier(.2, .7, .2, 1) calc(.1s + var(--i) * .1s) both }
   .piece.big { box-shadow: 0 30px 70px color-mix(in srgb, var(--navy) 20%, transparent) }
-  .piece :global(img) { display: block; width: 100%; height: auto }
   @keyframes pin { from { opacity: 0; translate: 0 24px } }
   .note { margin: 14px 0 0; font-size: 13px; color: var(--mid) }
 
@@ -238,8 +232,8 @@ const collage = [
   .ttext h3 { font: 600 clamp(26px, 2.6vw, 36px)/1.1 var(--display); letter-spacing: -.015em }
   .ttext > p { margin: 18px 0 0; font-size: 17px; line-height: 1.6; color: var(--body-ink) }
   .feat .ticks :global(svg) { color: var(--sm) }
-  .tshot { border-radius: 18px; overflow: hidden; padding: 28px 0 0 28px; background: radial-gradient(60% 60% at 90% 0%, color-mix(in srgb, var(--accent) 50%, transparent), transparent 70%), var(--night) }
-  .tshot :global(img) { display: block; width: 100%; height: auto; border-radius: 10px 0 0 0 }
+  .tshot { border-radius: 18px; overflow: hidden; padding: clamp(16px, 2.4vw, 32px); background: linear-gradient(140deg, var(--pb-1) 0%, var(--pb-2) 55%, var(--pb-3) 100%) }
+  .tshot :global(.sms) { border-radius: 10px; box-shadow: 0 24px 50px color-mix(in srgb, var(--navy) 18%, transparent) }
   /* with JavaScript only the selected panel shows; without it every panel is listed */
   .feat:not(.js) .tablist { display: none }
   .feat.js .tpanel:not(.on) { display: none }

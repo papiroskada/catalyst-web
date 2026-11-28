@@ -1,0 +1,91 @@
+---
+// Close-ups of single StartupMode widgets for the hero collage, drawn in HTML. Sample data.
+import SmScreen from './SmScreen.astro';
+import { smIcons as I } from './icons';
+interface Props { kind: 'chart' | 'task' | 'equity' | 'tokens' | 'done'; label: string }
+const { kind, label } = Astro.props;
+
+const size = { chart: [760, 250], task: [380, 116], equity: [520, 136], tokens: [240, 126], done: [240, 114] }[kind];
+
+// activity over seven days: smooth area curves (x 0..900, y 0..170, larger y is lower)
+const created = 'M0 170 C300 170 420 168 500 150 C600 120 640 40 700 30 C770 22 820 20 850 20 C880 40 890 120 900 170';
+const approved = 'M0 170 C300 170 420 168 500 150 C580 120 620 50 680 48 C740 48 760 140 900 168';
+const done = 'M0 170 C300 170 430 168 500 152 C570 125 610 55 670 52 C720 52 740 150 780 170 L900 170';
+---
+<SmScreen bare width={size[0]} height={size[1]} label={label}>
+  <div class={`smp ${kind}`}>
+    {kind === 'chart' && (
+      <>
+        <div class="ch"><span class="ic"><svg viewBox="0 0 24 24" set:html={I.pulse} /></span><div><b>Activity timeline</b><span>Daily breakdown of tasks and submissions over the last 7 days</span></div></div>
+        <svg class="plot" viewBox="0 0 900 190" preserveAspectRatio="none">
+          {[0, 1, 2, 3].map((g) => <path d={`M0 ${20 + g * 50}H900`} class="gl" />)}
+          <path d={`${created} Z`} class="a1" /><path d={created} class="l1" />
+          <path d={`${approved} Z`} class="a2" /><path d={approved} class="l2" />
+          <path d={done} class="l3" />
+        </svg>
+        <div class="xs">{['Mar 5', 'Mar 6', 'Mar 7', 'Mar 8', 'Mar 9', 'Mar 10', 'Mar 11'].map((d) => <span>{d}</span>)}</div>
+      </>
+    )}
+    {kind === 'task' && (
+      <>
+        <span class="flag"><svg viewBox="0 0 24 24" set:html={I.warn} />Needs reassignment: assignee left</span>
+        <div class="th"><b>Post-launch review</b><span class="sm-tag">To do</span></div>
+        <div class="tf"><span class="av a2">S</span>Sam<span class="off">Offboarded</span><i></i>1h<i></i>Mar 10, 2027</div>
+      </>
+    )}
+    {kind === 'equity' && (
+      <>
+        <span class="pie"></span>
+        <div class="rows">
+          <div><span>Founder / company reserve</span><b>90.0%</b><div class="sm-bar"><i style="width:90%"></i></div></div>
+          <div><span>Future team pool</span><b>10.0%</b><div class="sm-bar g"><i style="width:10%"></i></div></div>
+        </div>
+      </>
+    )}
+    {kind === 'tokens' && (
+      <div class="sm-stat" style="--c:#8b5cf6;--n:#15141f"><span class="lb boxed"><svg viewBox="0 0 24 24" set:html={I.trend} />Total distributed</span><b>150</b><small>Tokens awarded</small></div>
+    )}
+    {kind === 'done' && (
+      <div class="sm-stat" style="--c:#1f9d55"><span class="lb"><svg viewBox="0 0 24 24" set:html={I.ok} />Completed</span><b>2</b><small>Finished tasks</small></div>
+    )}
+  </div>
+</SmScreen>
+
+<style is:global>
+  .smp { position: absolute; inset: 0; box-sizing: border-box }
+  .smp.chart { padding: 20px 24px }
+  .smp .ch { display: flex; align-items: center; gap: 12px }
+  .smp .ch .ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #e8eefc; color: #3b6fe0 }
+  .smp .ch .ic svg { width: 20px; height: 20px }
+  .smp .ch b { display: block; font-size: 18px; font-weight: 600 }
+  .smp .ch span:not(.ic) { font-size: 14.5px; color: #6b6980 }
+  .smp .plot { display: block; width: 100%; height: 132px; margin-top: 14px; overflow: visible }
+  .smp .plot .gl { stroke: #efeef4; stroke-width: 1; fill: none }
+  .smp .plot .a1 { fill: #e9e2fd; stroke: none }
+  .smp .plot .a2 { fill: #d9cdfb; stroke: none }
+  .smp .plot .l1, .smp .plot .l2, .smp .plot .l3 { fill: none; stroke-width: 2.4; vector-effect: non-scaling-stroke }
+  .smp .plot .l1 { stroke: #8b5cf6 } .smp .plot .l2 { stroke: #6a3fd6 } .smp .plot .l3 { stroke: #3b6fe0 }
+  .smp .xs { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; color: #6b6980 }
+
+  .smp.task { padding: 14px 16px; border: 2px solid #f0b54a; border-radius: 14px }
+  .smp.task .flag { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 8px; background: #fdf3df; border: 1px solid #f3d395; font-size: 12.5px; font-weight: 500; color: #8a5a0c }
+  .smp.task .flag svg { width: 14px; height: 14px }
+  .smp.task .th { display: flex; justify-content: space-between; align-items: center; margin-top: 10px }
+  .smp.task .th b { font-size: 15.5px; font-weight: 600 }
+  .smp.task .sm-tag { height: 22px; font-size: 11px }
+  .smp.task .tf { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 13px; color: #3c3a4d; white-space: nowrap }
+  .smp.task .tf i { width: 3px; height: 3px; border-radius: 9px; background: #a9a7b8 }
+  .smp.task .off { padding: 0 6px; border: 1px solid #e2e0ea; border-radius: 6px; font-size: 11.5px; color: #6b6980 }
+
+  .smp.equity { display: flex; align-items: center; gap: 22px; padding: 0 22px }
+  .smp .pie { width: 96px; height: 96px; flex: none; border-radius: 50%; background: conic-gradient(#2fb36a 0 36deg, #8b5cf6 36deg 360deg) }
+  .smp .rows { flex: 1; display: flex; flex-direction: column; gap: 14px }
+  .smp .rows > div { display: grid; grid-template-columns: 1fr auto; font-size: 14.5px }
+  .smp .rows b { font-weight: 600 }
+  .smp .rows .sm-bar { grid-column: 1 / -1; margin-top: 7px }
+  .smp .sm-bar.g { background: #e2f4e8 }
+  .smp .sm-bar.g i { background: #2fb36a }
+
+  .smp .sm-stat { position: absolute; inset: 0; padding: 16px 18px }
+  .smp .sm-stat b { margin-top: 4px }
+</style>
